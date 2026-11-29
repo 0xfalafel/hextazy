@@ -7,7 +7,6 @@ authors = ["0xfalafel <olivier@lasne.pro>"]
 license = "MIT"
 description = "A colorful hexadecimal editor"
 readme = "README.md"
-homepage = "https://github.com/0xfalafel/hextazy"
 repository = "https://github.com/0xfalafel/hextazy"
 keywords = ["cli", "hexadecimal", "editor"]
 categories = ["command-line-utilities"]

@@ -1,5 +1,3 @@
-use std::{i128, u128};
-
 use ratatui::{
 	layout::{Constraint, Direction, Layout, Rect},
 	style::{Color, Style, Stylize},
@@ -644,33 +642,18 @@ fn render_preview_block(app: &mut App, pane: Rect, f: &mut Frame) {
 		let be_header = Line::from(format!("\n\nBig Endian:\n ({} bits)", number_of_bytes * 8).red().bold());
 		lines.push(Line::from(""));
 		lines.push(be_header);
-		
-		let mut conversion_buffer: [u8; 16] = [0; 16];
-		for (i, byte) in selected_bytes.iter().enumerate() {
-			conversion_buffer[i] = *byte;
-		}
+
+		// Create a single buffer with bytes right-aligned (left-padded with zeros)
+		let mut be_buffer = [0u8; 16];
+		let offset = 16 - selected_bytes.len();
+		be_buffer[offset..].copy_from_slice(&selected_bytes);
 
 		let (name, unsigned_val) = match number_of_bytes {
-			len if len <=  1 => {
-				let buf: [u8; 1] = conversion_buffer[0..1].try_into().unwrap();
-				("u8", u8::from_be_bytes(buf) as u128)
-			},
-			len if len <=  2 => {
-				let buf: [u8; 2] = conversion_buffer[0..2].try_into().unwrap();
-				("u16", u16::from_be_bytes(buf) as u128)
-			},
-			len if len <=  4 => {
-				let buf: [u8; 4] = conversion_buffer[0..4].try_into().unwrap();
-				("u32", u32::from_be_bytes(buf) as u128)
-			},
-			len if len <=  8 => {
-				let buf: [u8; 8] = conversion_buffer[0..8].try_into().unwrap();
-				("u64", u64::from_be_bytes(buf) as u128)
-			},
-			len if len <= 16 => {
-				let buf: [u8; 16] = conversion_buffer[0..16].try_into().unwrap();
-				("u128", u128::from_be_bytes(buf))
-			},
+			len if len <=  1 => ("u8", u8::from_be_bytes(be_buffer[15..].try_into().unwrap()) as u128),
+			len if len <=  2 => ("u16", u16::from_be_bytes(be_buffer[14..].try_into().unwrap()) as u128),
+			len if len <=  4 => ("u32", u32::from_be_bytes(be_buffer[12..].try_into().unwrap()) as u128),
+			len if len <=  8 => ("u64", u64::from_be_bytes(be_buffer[8..].try_into().unwrap()) as u128),
+			len if len <= 16 => ("u128", u128::from_be_bytes(be_buffer)),
 			_ => return
 		};
 
@@ -688,29 +671,24 @@ fn render_preview_block(app: &mut App, pane: Rect, f: &mut Frame) {
 		// Convert 
 		let (name, signed_val, hex_val) = match number_of_bytes {
 			len if len <= 1 => {
-				let buf: [u8; 1] = conversion_buffer[0..1].try_into().unwrap();
-				let val = i8::from_be_bytes(buf);
+				let val = i8::from_be_bytes(be_buffer[15..].try_into().unwrap());
 				("i8", val as i128, format!("0x{:x}", val))
 			},
 			len if len <= 2 => {
-				let buf: [u8; 2] = conversion_buffer[0..2].try_into().unwrap();
-				let val = i16::from_be_bytes(buf);
-				("i16", i16::from_be_bytes(buf) as i128, format!("0x{:x}", val))
+				let val = i16::from_be_bytes(be_buffer[14..].try_into().unwrap());
+				("i16", val as i128, format!("0x{:x}", val))
 			},
 			len if len <= 4 => {
-				let buf: [u8; 4] = conversion_buffer[0..4].try_into().unwrap();
-				let val = i32::from_be_bytes(buf);
-				("i32", i32::from_be_bytes(buf) as i128, format!("0x{:x}", val))
+				let val = i32::from_be_bytes(be_buffer[12..].try_into().unwrap());
+				("i32", val as i128, format!("0x{:x}", val))
 			},
 			len if len <= 8 => {
-				let buf: [u8; 8] = conversion_buffer[0..8].try_into().unwrap();
-				let val = i64::from_be_bytes(buf);
-				("i64", i64::from_be_bytes(buf) as i128, format!("0x{:x}", val))
+				let val = i64::from_be_bytes(be_buffer[8..].try_into().unwrap());
+				("i64", val as i128, format!("0x{:x}", val))
 			},
 			len if len <= 16 => {
-				let buf: [u8; 16] = conversion_buffer[0..16].try_into().unwrap();
-				let val = i128::from_be_bytes(buf);
-				("i128", i128::from_be_bytes(buf) as i128, format!("0x{:x}", val))
+				let val = i128::from_be_bytes(be_buffer);
+				("i128", val as i128, format!("0x{:x}", val))
 			},
 			_ => return
 		};
