@@ -1,6 +1,6 @@
 [package]
 name = "hextazy"
-version = "0.8.6"
+version = "0.8.7"
 edition = "2021"
 
 authors = ["0xfalafel <olivier@lasne.pro>"]
