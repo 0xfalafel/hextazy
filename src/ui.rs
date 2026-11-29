@@ -546,7 +546,7 @@ fn render_preview_block(app: &mut App, pane: Rect, f: &mut Frame) {
 	let mut lines: Vec<Line> = vec![];
 
 	// print the bytes
-	let header = format!("Bytes ({} - 0x{:x}):\n", number_of_bytes, number_of_bytes);
+	let header = format!("Bytes ({} - {}):\n", number_of_bytes, format_hex_even(number_of_bytes as u128));
 	let bytes_header = Line::from(header.blue().bold());
 	let bytes = Line::from(format!("{}", hex_string));
 
@@ -628,7 +628,7 @@ fn render_preview_block(app: &mut App, pane: Rect, f: &mut Frame) {
 		// Hexadecimal
 		let hex_le_line = Line::from(
 			"hex: ".green().bold() +
-			format!("0x{:x}", little_endian_val).into()
+			format_hex_even(little_endian_val).into()
 		);
 		// lines.push(Line::from(""));
 		lines.push(hex_le_line);
@@ -672,23 +672,23 @@ fn render_preview_block(app: &mut App, pane: Rect, f: &mut Frame) {
 		let (name, signed_val, hex_val) = match number_of_bytes {
 			len if len <= 1 => {
 				let val = i8::from_be_bytes(be_buffer[15..].try_into().unwrap());
-				("i8", val as i128, format!("0x{:x}", val))
+				("i8", val as i128, format_hex_even(val as u8 as u128))
 			},
 			len if len <= 2 => {
 				let val = i16::from_be_bytes(be_buffer[14..].try_into().unwrap());
-				("i16", val as i128, format!("0x{:x}", val))
+				("i16", val as i128, format_hex_even(val as u16 as u128))
 			},
 			len if len <= 4 => {
 				let val = i32::from_be_bytes(be_buffer[12..].try_into().unwrap());
-				("i32", val as i128, format!("0x{:x}", val))
+				("i32", val as i128, format_hex_even(val as u32 as u128))
 			},
 			len if len <= 8 => {
 				let val = i64::from_be_bytes(be_buffer[8..].try_into().unwrap());
-				("i64", val as i128, format!("0x{:x}", val))
+				("i64", val as i128, format_hex_even(val as u64 as u128))
 			},
 			len if len <= 16 => {
 				let val = i128::from_be_bytes(be_buffer);
-				("i128", val as i128, format!("0x{:x}", val))
+				("i128", val as i128, format_hex_even(val as u128))
 			},
 			_ => return
 		};
@@ -947,4 +947,15 @@ fn exit_popup(f: &mut Frame) {
 	
 	f.render_widget(Clear, popup_area); //this clears the entire screen and anything already drawn
 	f.render_widget(popup, popup_area);
+}
+
+/// Format a value as hexadecimal ("0x..."), left-padded with zeros so the
+/// number of hex digits is always even (0x430 -> 0x0430)
+fn format_hex_even(val: u128) -> String {
+	let hex = format!("{:x}", val);
+	if hex.len() % 2 == 1 {
+		format!("0x0{}", hex)
+	} else {
+		format!("0x{}", hex)
+	}
 }
